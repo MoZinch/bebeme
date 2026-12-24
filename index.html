@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Юлечка · зимняя запись</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#10171d; --paper:#19242c; --raised:#202e38; --ink:#ecedf0;
+  --dim:#b2c1c9; --blue:#a7cede; --amber:#dec094; --line:#495963;
+  --glass:rgba(19,28,35,.95); --lamp:rgba(206,164,103,.12);
+  --mono:ui-monospace,"Cascadia Mono","Courier New",monospace;
+  --serif:Georgia,"Times New Roman",serif;
+}
+:root[data-theme="light"] {
+  color-scheme:light;
+  --bg:#d8e1e4; --paper:#edf1f1; --raised:#dfe8ea; --ink:#202e37;
+  --dim:#455962; --blue:#315c70; --amber:#795527; --line:#93a4ac;
+  --glass:rgba(236,242,243,.97); --lamp:rgba(255,224,165,.42);
+}
+* {box-sizing:border-box}
+html {scroll-behavior:smooth;scroll-padding-top:24px}
+body {
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+body::before {
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(ellipse at 84% 24%,var(--lamp),transparent 24%),
+    linear-gradient(104deg,transparent 35%,#809dab19 46%,transparent 52%),
+    linear-gradient(173deg,transparent 57%,#8197a41c 58%,transparent 68%);
+}
+body::after {
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opacity:.045;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23888' filter='url(%23n)' d='M0 0h128v128H0z'/%3E%3C/svg%3E");
+}
+#weather {position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+main {width:min(100% - 48px,960px);margin:auto;padding:44px 0 124px}
+section {margin:0 0 28px;padding:clamp(22px,4.8vw,58px);border:1px solid var(--line);
+  background:var(--paper);box-shadow:0 16px 44px #080e1312;position:relative}
+header,.row {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header {margin-bottom:18px}
+h1,h2,h3,p {margin:0}
+h1,h2,h3 {font-family:var(--serif);font-weight:400;line-height:1.08}
+h1 {font-size:clamp(4rem,10vw,7rem);letter-spacing:-.06em;margin:16px 0 18px}
+h2 {font-size:clamp(2.1rem,5vw,3.8rem);letter-spacing:-.045em;margin:8px 0 24px}
+h3 {font-size:1.45rem;margin:0 0 10px}
+.meta,.tag,nav a,.readout small {font: .76rem/1.5 var(--mono);letter-spacing:.07em}
+.meta {color:var(--dim);text-transform:uppercase}
+.tag {color:var(--amber)}
+button,summary {cursor:pointer}
+button {
+  font:inherit;color:var(--ink);background:var(--raised);border:1px solid var(--line);
+  padding:9px 16px;border-radius:3px;min-height:44px;
+}
+button:hover:not(:disabled),summary:hover {color:var(--blue);border-color:var(--blue)}
+button:disabled {cursor:default}
+:focus-visible {outline:3px solid var(--blue);outline-offset:4px}
+[hidden] {display:none!important}
+.hero {background:linear-gradient(120deg,var(--paper) 20%,transparent),var(--raised)}
+.hero-layout {display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:36px}
+.lead {max-width:38ch;color:var(--dim)}
+.tape {
+  position:relative;padding:18px 20px 28px;background:linear-gradient(155deg,#47565e,#202d34 55%,#39484f);
+  color:#eaf1f2;border:1px solid #7f8b91;border-radius:10px;box-shadow:4px 12px 22px #0004;
+  transform:rotate(-3deg);isolation:isolate;
+}
+.tape::after {
+  content:"";position:absolute;bottom:4px;left:21%;right:21%;height:12px;
+  border:1px solid #96a2a45c;clip-path:polygon(6% 0,94% 0,100% 100%,0 100%);
+  background:repeating-linear-gradient(90deg,#172127 0 8px,#39474d 8px 10px);
+}
+.label {padding:10px 14px 8px;background:repeating-linear-gradient(0deg,#bfcdd0 0 1px,#d8e1df 1px 22px);
+  color:#283840;border-bottom:6px solid #859fa9}
+.label small {font:11px var(--mono);letter-spacing:.1em}
+.label strong {display:block;font:italic clamp(22px,3vw,34px)/1.3 var(--serif)}
+.window {display:flex;align-items:center;justify-content:space-between;border:4px solid #4e6068;
+  border-radius:36px;background:#192024;padding:4px 7px;margin:16px 9px 0}
+.reel {width:38px;aspect-ratio:1;border-radius:100%;border:3px solid #829197;
+  background:radial-gradient(circle,#232e34 0 22%,transparent 23%),
+  repeating-conic-gradient(#c4ccca 0 32deg,#4d5b61 32deg 60deg)}
+.spool {width:32%;height:16px;background:linear-gradient(#241c17 48%,#a28566 50%,#524438 57%)}
+.trackbar {margin-top:32px;border-top:1px solid var(--line);padding-top:16px}
+.trackbar p {font-size:.95rem}
+.readout {display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);margin-bottom:14px}
+.readout div {padding:12px;text-align:center;border-right:1px solid var(--line)}
+.readout div:last-child {border:0}
+.readout b {display:block;font:clamp(1.7rem,5vw,3.8rem)/1.2 var(--mono);color:var(--blue)}
+.readout small {color:var(--dim)}
+.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.insert {padding:20px;border:1px solid var(--line);background:linear-gradient(145deg,var(--raised),var(--paper))}
+.insert p {color:var(--dim);overflow-wrap:anywhere}
+details {border-top:1px dashed var(--line);padding-top:14px;margin-top:18px}
+summary {color:var(--dim);padding:8px 0}
+.roman {font:italic 1.6rem var(--serif);color:var(--amber);display:block;margin-bottom:8px}
+.coda {font:italic 1.55rem/1.4 var(--serif);margin-top:22px}
+#compliment {min-height:4.2em;max-width:32ch;font:clamp(1.6rem,4vw,2.6rem)/1.35 var(--serif);margin:16px 0}
+.answers {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.answers button {text-align:left}
+.answers .correct {border-color:var(--blue);color:var(--blue)}
+.answers .wrong {border-style:dashed;border-color:var(--amber)}
+#reaction {min-height:1.6em;color:var(--dim);margin-bottom:10px}
+.poem {max-width:44ch;font:italic 1.5rem/1.5 var(--serif);color:var(--ink)}
+.poem p {margin:0 0 10px}
+.poem .title {font-style:normal;font-size:clamp(1.8rem,4vw,2.6rem);color:var(--blue);margin-bottom:18px}
+.poem .sign {font-style:italic;font-size:1rem;color:var(--dim);margin-top:20px}
+.player {margin-top:18px;border:1px solid var(--line);background:linear-gradient(145deg,var(--raised),var(--paper))}
+.player-list {display:grid;gap:6px;padding:14px;max-height:340px;overflow:auto}
+.player-item {display:flex;justify-content:space-between;align-items:center;gap:10px;
+  width:100%;text-align:left;padding:10px 12px;min-height:44px}
+.player-item[aria-current="true"] {border-color:var(--blue);color:var(--blue)}
+.player-item .idx {font:11px var(--mono);color:var(--dim)}
+.player-controls {display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.player-controls input[type="range"] {accent-color:var(--blue);width:110px}
+.player-status {font:12px var(--mono);color:var(--dim);margin-left:auto;white-space:nowrap}
+#viz {display:block;width:100%;height:64px;border-top:1px solid var(--line)}
+.settings-grid {display:grid;gap:12px;margin-top:14px}
+.setting {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);background:var(--raised)}
+.setting label {display:flex;align-items:center;gap:10px;cursor:pointer}
+.setting input[type="checkbox"] {width:18px;height:18px;accent-color:var(--blue)}
+.setting input[type="range"] {width:160px;accent-color:var(--blue)}
+nav {position:fixed;z-index:5;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  display:flex;width:max-content;max-width:calc(100% - 16px);overflow-x:auto;
+  border:1px solid var(--line);background:var(--glass);box-shadow:0 4px 24px #0003;border-radius:5px}
+nav a {display:grid;place-items:center;min-height:44px;padding:8px 13px;color:var(--dim);text-decoration:none;white-space:nowrap}
+nav a:hover,nav a[aria-current] {color:var(--ink);background:var(--raised);box-shadow:inset 0 -2px var(--blue)}
+@media(max-width:720px){
+  main {width:min(100% - 24px,600px);padding-top:18px}
+  .hero-layout,.grid {grid-template-columns:1fr}
+  .tape {width:min(94%,350px);margin:0 auto}
+  section {margin-bottom:14px}
+  nav a {padding:8px 9px}
+}
+@media(max-width:460px){
+  .readout div {padding:8px 1px}
+  .readout small {letter-spacing:0;font-size:.67rem}
+  .answers {grid-template-columns:1fr}
+  nav a {font-size:.68rem;letter-spacing:0;padding:8px 6px}
+  .player-status {margin-left:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="weather" aria-hidden="true"></canvas>
+<main>
+<header>
+  <span class="meta">Домашний тираж · 1 экземпляр</span>
+  <button id="theme" type="button" aria-pressed="false">Светлая тема</button>
+</header>
+
+<section class="hero" id="start" aria-labelledby="name">
+  <div class="hero-layout">
+    <div>
+      <span class="meta">Челябинск / ночная запись</span>
+      <h1 id="name">Юлечка</h1>
+      <p class="lead">Это просто так. Просто потому что ты есть — и это уже причина сделать тебе приятно.</p>
+    </div>
+    <div class="tape" aria-label="Аудиокассета с подписью «Юле, в наушники»">
+      <div class="label"><small id="side">SIDE A · STEREO</small><strong>Юле, в наушники</strong></div>
+      <div class="window" aria-hidden="true"><i class="reel"></i><i class="spool"></i><i class="reel"></i></div>
+    </div>
+  </div>
+  <div class="row trackbar">
+    <div><span class="meta">Вкладыш / треклист</span><p id="track" aria-live="polite">A01 · щиты — моя река</p></div>
+    <button id="wind" type="button">Перемотать ›</button>
+  </div>
+</section>
+
+<section id="time" aria-labelledby="time-title">
+  <span class="meta">01 / длина записи</span>
+  <h2 id="time-title">Мы вместе</h2>
+  <div class="readout" role="timer" aria-label="Время вместе" aria-live="off">
+    <div><b id="days">0</b><small>дней</small></div>
+    <div><b id="hours">00</b><small>часов</small></div>
+    <div><b id="minutes">00</b><small>минут</small></div>
+    <div><b id="seconds">00</b><small>секунд</small></div>
+  </div>
+  <p class="meta">С 09.10.2026 · полночь по Челябинску</p>
+</section>
+
+<section id="profile" aria-labelledby="profile-title">
+  <span class="meta">02 / заметки на вкладыше</span>
+  <h2 id="profile-title">О ней</h2>
+  <div class="grid" id="facts"></div>
+  <details>
+    <summary>✉ Личное · адрес и контакты</summary>
+    <p>Челябинск, ул. Молодогвардейцев, д. 6, подъезд 4, этаж 2, кв. 163.</p>
+    <p>+7 908 681 3465 · @Youkoti_k</p>
+  </details>
+</section>
+
+<section id="love" aria-labelledby="love-title">
+  <span class="meta">03 / слышно между треками</span>
+  <h2 id="love-title">За что я тебя люблю</h2>
+  <div class="grid" id="moments"></div>
+  <p class="coda">Я люблю в тебе всё, душа моя.</p>
+</section>
+
+<section id="good" aria-labelledby="good-title">
+  <span class="meta">04 / отдельная дорожка</span>
+  <h2 id="good-title">Комплименты</h2>
+  <span class="tag" id="good-count"></span>
+  <p id="compliment" aria-live="polite"></p>
+  <button type="button" id="more">Ещё</button>
+</section>
+
+<section id="quiz" aria-labelledby="quiz-title">
+  <span class="meta">05 / проверка записи</span>
+  <h2 id="quiz-title">Викторина про тебя</h2>
+  <p class="tag" id="score"></p>
+  <h3 id="question" tabindex="-1"></h3>
+  <div class="answers" id="answers"></div>
+  <p id="reaction" role="status"></p>
+  <button id="next" type="button" hidden>Дальше</button>
+</section>
+
+<section id="letter" aria-labelledby="letter-title">
+  <span class="meta">06 / после последней песни</span>
+  <h2 id="letter-title">Стих</h2>
+  <details>
+    <summary>Развернуть листок из коробки</summary>
+    <div class="poem">
+      <p class="title">«ты мое тепло»</p>
+      <p>с тобой уютно мне даже в морозы,</p>
+      <p>и пусть я снаружи — холодный, как лед,</p>
+      <p>но ты согреваешь, как солнце, мне грезы.</p>
+      <p>я так люблю твое тепло,</p>
+      <p>в душе от него так светло,</p>
+      <p>я так люблю твой нежный свет,</p>
+      <p>в котором я найду ответ.</p>
+      <p>ты для меня, родная, как зима:</p>
+      <p>что дарит сказку, снег и волшебства.</p>
+      <p>и пусть вокруг бушует кутерьма,</p>
+      <p>с тобой мне так же тепло, как от огня.</p>
+      <p>ты прекрасна, девочка моя,</p>
+      <p>ты мое тепло, моя зима.</p>
+      <p class="sign">с любовью, для любимой кошкожены &lt;3</p>
+    </div>
+  </details>
+</section>
+
+<section id="player" aria-labelledby="player-title">
+  <span class="meta">07 / плеер</span>
+  <h2 id="player-title">Песни</h2>
+  <div class="player">
+    <div class="player-list" id="player-list"></div>
+    <canvas id="viz" aria-hidden="true"></canvas>
+    <div class="player-controls">
+      <button id="play" type="button" aria-pressed="false">▶ играть</button>
+      <button id="back10" type="button" aria-label="Назад на 10 секунд">−10</button>
+      <button id="fwd10" type="button" aria-label="Вперёд на 10 секунд">+10</button>
+      <label class="meta" for="volume">громкость</label>
+      <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Громкость">
+      <span class="player-status" id="player-status">выбери трек</span>
+    </div>
+  </div>
+</section>
+
+<section id="settings" aria-labelledby="settings-title">
+  <span class="meta">08 / настройки</span>
+  <h2 id="settings-title">Настройки</h2>
+  <div class="settings-grid">
+    <div class="setting">
+      <label for="sound-click"><input type="checkbox" id="sound-click" checked> звук кнопок</label>
+    </div>
+    <div class="setting">
+      <label for="sound-ui">громкость кликов</label>
+      <input type="range" id="sound-ui" min="0" max="1" step="0.01" value="0.25">
+    </div>
+    <div class="setting">
+      <button id="reset-quiz" type="button">сбросить викторину</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav aria-label="Разделы кассеты">
+  <a href="#start">Начало</a><a href="#time">Мы</a><a href="#profile">Юля</a>
+  <a href="#love">Люблю</a><a href="#good">Слова</a><a href="#quiz">Тест</a><a href="#letter">Стих</a><a href="#player">Песни</a><a href="#settings">Настройки</a>
+</nav>
+
+<script>
+"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  const make = (tag, text, cls) => {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    if (cls) el.className = cls;
+    return el;
+  };
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+
+  function theme(light) {
+    document.documentElement.dataset.theme = light ? "light" : "dark";
+    $("theme").setAttribute("aria-pressed", String(light));
+  }
+  theme(store.get("yulia:tape:theme", "dark") === "light");
+  $("theme").addEventListener("click", () => {
+    const light = document.documentElement.dataset.theme !== "light";
+    theme(light);
+    store.set("yulia:tape:theme", light ? "light" : "dark");
+  });
+
+  const audioCtxRef = { ctx: null };
+  let clicksEnabled = store.get("yulia:tape:clicks", true);
+  let clickVol = store.get("yulia:tape:clickvol", 0.25);
+  $("sound-click").checked = clicksEnabled;
+  $("sound-ui").value = clickVol;
+
+  function uiCtx() {
+    if (!audioCtxRef.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtxRef.ctx = new AC();
+    }
+    return audioCtxRef.ctx;
+  }
+  function click() {
+    if (!clicksEnabled) return;
+    const ctx = uiCtx();
+    if (!ctx) return;
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = 660;
+    gain.gain.value = 0;
+    osc.connect(gain).connect(ctx.destination);
+    const t = ctx.currentTime;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(clickVol * 0.5, t + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+    osc.start(t);
+    osc.stop(t + 0.09);
+  }
+  $("sound-click").addEventListener("change", e => {
+    clicksEnabled = e.target.checked;
+    store.set("yulia:tape:clicks", clicksEnabled);
+    if (clicksEnabled) click();
+  });
+  $("sound-ui").addEventListener("input", e => {
+    clickVol = Number(e.target.value);
+    store.set("yulia:tape:clickvol", clickVol);
+  });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button, summary, nav a, .player-item");
+    if (b) click();
+  }, true);
+
+  const tracks = [
+    { id: "01-cupsize-celovalas", artist: "Капсайз", title: "целовались" },
+    { id: "02-deftones-entombed", artist: "Deftones", title: "Entombed" },
+    { id: "03-deftones-my-own-summer", artist: "Deftones", title: "My Own Summer" },
+    { id: "04-shhi-moya-reka", artist: "щиты", title: "моя река" },
+    { id: "05-shhi-korabl", artist: "щиты", title: "Корабль" },
+    { id: "06-zhanulka-golaya", artist: "Жанулька", title: "голая" },
+    { id: "07-zhanulka-lazit-po-stenam", artist: "Жанулька", title: "лазить по стенам" },
+    { id: "08-cupsize-vozduh", artist: "Капсайз", title: "воздух" }
+  ];
+  
+  let trackIndex = 0;
+  function showTrack(index) {
+    const side = index < 7 ? "A" : "B";
+    const number = String(index < 7 ? index + 1 : index - 6).padStart(2, "0");
+    const t = tracks[index];
+    $("side").textContent = `SIDE ${side} · STEREO`;
+    $("track").textContent = `${side}${number} · ${t.artist} — ${t.title}`;
+  }
+  $("wind").addEventListener("click", () => {
+    trackIndex = (trackIndex + 1) % tracks.length;
+    showTrack(trackIndex);
+  });
+  showTrack(0);
+
+  const since = Date.parse("2026-10-09T00:00:00+05:00");
+  let clock;
+  function tick() {
+    clearTimeout(clock);
+    const now = Date.now();
+    const t = Math.max(0, Math.floor((now - since) / 1000));
+    const values = [Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60];
+    ["days","hours","minutes","seconds"].forEach((id,i) => {
+      $(id).textContent = String(values[i]).padStart(i ? 2 : 1,"0");
+    });
+    if (!document.hidden) clock = setTimeout(tick, 1000 - now % 1000);
+  }
+  tick();
+  document.addEventListener("visibilitychange", tick);
+
+  const facts = [
+    ["📐 На полях","Юлечка. 15 лет, день рождения — 9 августа. Рост 162 см, размер обуви 38. INFP. Сейчас Челябинск, мечта — Питер. Хочет стать дизайнером."],
+    ["🗯 Пять слов","«Забыл», «спать», «холодно», «язык», «одеяло». Почти готовая переписка на ночь."],
+    ["🍝 Вкусное","Баунти, Твикс, паста с морепродуктами, куриный супчик. И сырки «Первый вкус» — именно чебаркульское молоко."],
+    ["🥭 Мимо корзины","Манго, фаршированный перец, клубничное и шоколадное мороженое, мармеладные мишки. Неа."],
+    ["🫖 Что налить","Чай с корицей и мандарином, кола, спрайт, Welldrink «лесные ягодки», Double You арбуз/гуава, бабл ти, лавандовый лимонад."],
+    ["🧣 Бережно","Из-за поджелудочной нельзя свинину, острое и пикантное. Есть плоскостопие, часто приходится жить с постоянной тошнотой и болью в животе. Если планы нужно отменить — отменим. Ничего доказывать не надо."],
+    ["🎸 Сделано руками","Самодельные подарки, фигурки, гитара, гипсофилы. То, что хочется держать рядом."],
+    ["🎧 В наушниках",tracks.map(t => `${t.artist} — «${t.title}»`).join("; ") + "."],
+    ["🎞 Мультики","Май Литл Пони, Гравити Фолз, Труп невесты, Мулан, Каролина."],
+    ["📺 Аниме","Монстр, Лейн, Союз Серокрылых, Дороро."],
+    ["🎮 Игры","Валорант, Майнкрафт, Роблокс, A Hot Human, Sally Face. Геншин? Нет."],
+    ["🌧 За окном","Зима переходит в весну. Ночь, гроза и дождь. Цвета — голубой и серый."],
+    ["🐾 Живность","Кошки, капибара, тюлень. А маленький ребёнок — кошкодевочка. Кот дома — Симба, кактус — Лариса."],
+    ["🏠 Свои","Сёстры Аня и Настя. Мама Татьяна, отчим Игорь, папа Павел. А наша с тобой дата — 09.10.26."]
+  ];
+  for (const [title,text] of facts) {
+    const card = make("article",undefined,"insert");
+    card.append(make("h3",title),make("p",text));
+    $("facts").append(card);
+  }
+
+  const moments = [
+    ["I","как ты мяукаешь","угу. мяу в наушниках. всё, сижу мяукаю в ответ счастливый."],
+    ["II","как обижаешься","люблю тебя и когда не всё гладко. если задел — скажи чем. не спорю, слушаю."],
+    ["III","как заикаешься","не перебиваю. жду. мне важно, что ты хотела сказать."],
+    ["IV","как врёшь понарошку","твоё невинное «неа», когда оба знаем. слышу даже через текст."],
+    ["V","как споришь","у тебя своё «вообще-то нет». с тобой разговор сворачивает туда, куда я один не додумался бы."],
+    ["VI","как переживаешь","не за тревогу. за то, сколько для тебя значит. можно и на середине сбиться, я тут."],
+    ["VII","как скучаешь","вижу твою фотку на обоях — и сам уже соскучился. ещё до сообщения."],
+    ["VIII","как засыпаем в войсе","разговор становится тишиной. ты там, я тут. отключаться незачем."]
+  ];
+  for (const [number,title,text] of moments) {
+    const card = make("article",undefined,"insert");
+    card.append(make("span",number,"roman"),make("h3",title),make("p",text));
+    $("moments").append(card);
+  }
+
+  const compliments = [
+    "любимая, ты у меня самая самая. и никак иначе.",
+    "угу, просто самая самая красивенькая. и всё.",
+    "умничка. даже когда сонная и упрямая, всегда!.",
+    "у тебя вкус как у дизайнера, а не как у всех.",
+    "голубой с серым — твои. и мокрый асфальт тоже твой.",
+    "питер ждёт тебя. я тоже.",
+    "ты мяукаешь — и у меня всё. сижу улыбаюсь.",
+    "неа. ты не «норм». ты превосходна.",
+    "с тобой и гроза не страшная, а уютная.",
+    "твоё «неа» я слышу даже через текст.",
+    "гипсофилы и ты — один кадр. не спорь.",
+    "лариса одобряет. симба тоже.",
+    "люблю тебя безумно сильно. душа моя.",
+    "ты самая красивая. даже когда забыла, что хотела сказать.",
+    "в пизду всё, кроме тебя. ты главная.",
+    "твоя кассета — лучшая. даже без обложки.",
+    "зима-весна — твоё время. и ты в нём самая.",
+    "ночь и дождь — твоя погода. а я в ней рядом.",
+    "кошкожена, а мяукаешь как настоящая, потому что ты и есть кошечка.",
+    "симба спит, лариса растёт, а я всё равно думаю о тебе.",
+    "баунти и твикс — твой набор. я запомнил, любимая.",
+    "чай с корицей и мандарином — и ты уже дома.",
+    "бабл ти и лавандовый лимонад — звучит как ты.",
+    "«забыл, спать, холодно, язык, одеяло» — пять слов, а я уже скучаю.",
+    "INFP — это про твой мир. я туда хочу.",
+    "мы засыпаем вместе в войсе — и мне сразу становится куда уютнее засыпать.",
+    "дизайнер, который рисует себя даже в пяти словах. умничка.",
+    "ты не про «поярче». ты про «ровно столько, сколько нужно».",
+    "в пизду баллы, в пизду тесты. ты и так у меня самая самая."
+  ];
+  function shuffle(items) {
+    const copy = items.slice();
+    for (let i=copy.length-1;i>0;i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [copy[i],copy[j]] = [copy[j],copy[i]];
+    }
+    return copy;
+  }
+  let deck = [], last = "";
+  function compliment() {
+    if (!deck.length) {
+      deck = shuffle(compliments);
+      const end = deck.length-1;
+      if (deck[end] === last) [deck[0],deck[end]] = [deck[end],deck[0]];
+    }
+    last = deck.pop();
+    $("good-count").textContent = `ЗАПИСКА ${String(compliments.length-deck.length).padStart(2,"0")} / ${compliments.length}`;
+    $("compliment").textContent = last;
+  }
+  compliment();
+  $("more").addEventListener("click",compliment);
+
+  const questions = [
+    ["как зовут самый колючий цветок в этой истории?","Лариса","Настя","Лейн","Татьяна"],
+    ["чей здесь законный домашний титул — кот?","Симба","Шрам","Феликс","Тимон"],
+    ["в какой город ведёт мечта?","Питер","Казань","Москва","Екатеринбург"],
+    ["когда у самой красивой день рождения?","9 августа","9 октября","8 сентября","19 августа"],
+    ["какие цветы поставить в вазу?","Гипсофилы","Пионы","Тюльпаны","Ромашки"],
+    ["что добавить в чай?","Корицу и мандарин","Лимон и мёд","Имбирь и мяту","Яблоко и чабрец"],
+    ["какие сырки ищем в магазине?","«Первый вкус»","«Ростагроэкспорт»","«Чудо»","«Свитлогорье»"],
+    ["что точно не кладём в пакет со сладким?","Мармеладных мишек","Баунти","Твикс","Любимый сырок"],
+    ["какой вкус у Double You?","Арбуз и гуава","Киви и груша","Вишня и лайм","Персик и личи"],
+    ["кто поёт «Корабль»?","щиты","Жанулька","Капсайз","Deftones"],
+    ["а какой трек здесь от Deftones?","Entombed","нуар","влечение","моя река"],
+    ["кем хочется стать?","Дизайнером","Геологом","Пилотом","Архивистом"],
+    ["какую игру сразу вычёркиваем?","Геншин","Валорант","Майнкрафт","Sally Face"],
+    ["у какого времени года нет чёткой границы?","Зима-весна","Осень-зима","Лето-осень","Весна-лето"],
+    ["что входит в пять слов о себе?","Одеяло","Плеер","Фонарь","Кассета"],
+    ["когда началась наша запись?","09.10.26","09.08.26","10.09.26","09.11.26"],
+    ["какой цвет поставить рядом с голубым?","Серый","Алый","Фиолетовый","Салатовый"],
+    ["какое аниме есть на вкладыше?","Союз Серокрылых","Самурай Чамплу","Паприка","Ковбой Бибоп"]
+  ];
+  let order, qi, points, locked, done;
+  function renderQuestion(focus) {
+    const [prompt,right,...others] = order[qi];
+    locked = false;
+    $("score").textContent = `ВОПРОС ${qi+1} / ${order.length} · СЧЁТ ${points}`;
+    $("question").textContent = prompt;
+    $("answers").replaceChildren();
+    $("reaction").textContent = "";
+    $("next").hidden = true;
+    for (const value of shuffle([right,...others])) {
+      const btn = make("button",value);
+      btn.type = "button";
+      btn.addEventListener("click", () => {
+        if (locked) return;
+        locked = true;
+        const hit = value === right;
+        if (hit) points++;
+        for (const item of $("answers").children) {
+          item.disabled = true;
+          if (item.textContent === right) item.classList.add("correct");
+        }
+        if (!hit) btn.classList.add("wrong");
+        $("reaction").textContent = hit
+          ? [
+              "дадада, правильно любовь моя.",
+              "угу, в точку!",
+              "дааааа, умничка.",
+              "самая большая молодец у меня.",
+              "туда, умничка.",
+              "мяумяумяумяумяумяумяу"
+            ][qi % 6]
+          : `неа. тут — ${right}.`;        $("score").textContent = `ВОПРОС ${qi+1} / ${order.length} · СЧЁТ ${points}`;
+        $("next").textContent = qi+1 === order.length ? "Результат" : "Дальше";
+        $("next").hidden = false;
+        $("next").focus({preventScroll:true});
+      });
+      $("answers").append(btn);
+    }
+    if (focus) $("question").focus({preventScroll:true});
+  }
+  function resetQuiz(focus) {
+    order = shuffle(questions);
+    qi = points = 0;
+    done = false;
+    renderQuestion(focus);
+  }
+  $("next").addEventListener("click", () => {
+    if (done) return resetQuiz(true);
+    if (!locked) return;
+    if (++qi < order.length) return renderQuestion(true);
+    done = true;
+    $("answers").replaceChildren();
+    $("score").textContent = "КОНЕЦ ЗАПИСИ";
+    $("question").textContent = `${points} из ${order.length}`;
+    $("reaction").textContent = points === order.length ? "чистая запись, ни одного промаха. превосходно, любимая." :
+      points >= order.length/2 ? "славная кассета получилась. а мелочи можно подсмотреть на вкладыше." :
+      "ну и в пизду баллы. это всего лишь сайт, а не экзамен. люблю тебя.";
+    $("next").textContent = "Сыграть ещё";
+    $("question").focus({preventScroll:true});
+  });
+  resetQuiz(false);
+  $("reset-quiz").addEventListener("click", () => resetQuiz(true));
+
+  const links = Array.from(document.querySelectorAll("nav a"));
+  const sections = links.map(a => $(a.hash.slice(1)));
+  let navFrame = 0;
+  function markSection() {
+    navFrame = 0;
+    let index = 0;
+    for (let i=0;i<sections.length;i++) {
+      if (sections[i].getBoundingClientRect().top <= innerHeight*.38) index=i;
+    }
+    if (innerHeight+scrollY >= document.documentElement.scrollHeight-3) index=links.length-1;
+    links.forEach((a,i) => {
+      if (i === index) a.setAttribute("aria-current","location");
+      else a.removeAttribute("aria-current");
+    });
+  }
+  function queueMark() {
+    if (!navFrame) navFrame=requestAnimationFrame(markSection);
+  }
+  window.addEventListener("scroll",queueMark,{passive:true});
+  window.addEventListener("resize",queueMark);
+  markSection();
+
+  const canvas = $("weather"), ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let w,h,drops=[],frame=0,previous=0;
+  function size() {
+    w=innerWidth; h=innerHeight;
+    const dpr=Math.min(devicePixelRatio || 1,2);
+    canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    drops=Array.from({length:Math.min(150,Math.ceil(w*h/9500))},() => ({
+      x:Math.random()*w,y:Math.random()*h,snow:Math.random()<.24,
+      speed:55+Math.random()*105,length:6+Math.random()*10
+    }));
+    paint(0);
+  }
+  function paint(dt) {
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle="rgba(143,175,192,.32)";
+    ctx.fillStyle="rgba(167,189,199,.46)";
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    for (const p of drops) {
+      p.y+=dt*p.speed*(p.snow?.23:1);
+      p.x-=dt*p.speed*(p.snow?.055:.18);
+      if (p.y>h+16) {p.y=-16;p.x=Math.random()*w}
+      if (p.x < -5) p.x=w+3;
+      if (p.snow) ctx.fillRect(p.x,p.y,1.8,1.8);
+      else {ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-2,p.y+p.length)}
+    }
+    ctx.stroke();
+  }
+  function animate(now) {
+    if (!previous || now-previous>=32) {
+      paint(previous ? Math.min((now-previous)/1000,.08) : 0);
+      previous=now;
+    }
+    frame=requestAnimationFrame(animate);
+  }
+  function syncMotion() {
+    cancelAnimationFrame(frame);
+    previous=0;
+    if (!document.hidden && !motion.matches) frame=requestAnimationFrame(animate);
+    else paint(0);
+  }
+  size();
+  syncMotion();
+  window.addEventListener("resize",size);
+  document.addEventListener("visibilitychange",syncMotion);
+  if (motion.addEventListener) motion.addEventListener("change",syncMotion);
+  else motion.addListener(syncMotion);
+
+  const audio = new Audio();
+  audio.preload = "none";
+  audio.volume = Number($("volume").value);
+  let current = -1;
+
+  const playerList = $("player-list");
+  const viz = $("viz");
+  const vctx = viz.getContext("2d");
+  let vizFrame = 0;
+  let vizPhase = 0;
+
+  function drawViz(playing) {
+    const w = viz.width / (window.devicePixelRatio || 1);
+    const h = viz.height / (window.devicePixelRatio || 1);
+    vctx.clearRect(0, 0, viz.width, viz.height);
+    vctx.fillStyle = "rgba(167,206,222,0.16)";
+    const bars = 48;
+    const step = viz.width / bars;
+    for (let i = 0; i < bars; i++) {
+      const t = (i / bars) * Math.PI * 2 + vizPhase;
+      const amp = playing ? (0.35 + 0.65 * Math.abs(Math.sin(t * 1.7) * Math.cos(t * 0.6))) : 0.12;
+      const bh = amp * viz.height * 0.8;
+      const x = i * step + step * 0.2;
+      vctx.fillRect(x, viz.height - bh, step * 0.6, bh);
+    }
+  }
+  function vizLoop() {
+    vizPhase += 0.06;
+    drawViz(!audio.paused && !audio.ended);
+    vizFrame = requestAnimationFrame(vizLoop);
+  }
+  function resizeViz() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = viz.getBoundingClientRect();
+    viz.width = Math.max(1, Math.round(rect.width * dpr));
+    viz.height = Math.max(1, Math.round(rect.height * dpr));
+    vctx.setTransform(1,0,0,1,0,0);
+    drawViz(!audio.paused && !audio.ended);
+  }
+  resizeViz();
+  window.addEventListener("resize", resizeViz);
+  vizLoop();
+
+  function setStatus(text) {
+    $("player-status").textContent = text;
+  }
+  function markCurrent() {
+    Array.from(playerList.children).forEach((el, i) => {
+      el.setAttribute("aria-current", i === current ? "true" : "false");
+    });
+  }
+  function playIndex(index) {
+    if (index < 0 || index >= tracks.length) return;
+    const t = tracks[index];
+    current = index;
+    markCurrent();
+    showTrack(index);
+    audio.src = `songs/${t.id}.mp3`;
+    audio.load();
+    setStatus(`${t.artist} — ${t.title}`);
+    const p = audio.play();
+    if (p && typeof p.catch === "function") {
+      p.then(() => {
+        $("play").textContent = "⏸ пауза";
+        $("play").setAttribute("aria-pressed", "true");
+      }).catch(() => {
+        setStatus(`файл songs/${t.id}.mp3 не найден`);
+        $("play").textContent = "▶ играть";
+        $("play").setAttribute("aria-pressed", "false");
+      });
+    }
+  }
+  function togglePlay() {
+    if (current < 0) return playIndex(0);
+    if (audio.paused || audio.ended) {
+      const p = audio.play();
+      if (p && typeof p.catch === "function") {
+        p.then(() => {
+          $("play").textContent = "⏸ пауза";
+          $("play").setAttribute("aria-pressed", "true");
+        }).catch(() => {
+          setStatus("не удалось воспроизвести. проверь папку songs");
+        });
+      }
+    } else {
+      audio.pause();
+      $("play").textContent = "▶ играть";
+      $("play").setAttribute("aria-pressed", "false");
+    }
+  }
+
+  tracks.forEach((t, i) => {
+    const btn = make("button", undefined, "player-item");
+    btn.type = "button";
+    const left = make("span", `${String(i + 1).padStart(2, "0")} · ${t.artist} — ${t.title}`);
+    const right = make("span", "▶", "idx");
+    btn.append(left, right);
+    btn.addEventListener("click", () => playIndex(i));
+    playerList.append(btn);
+  });
+  markCurrent();
+
+  $("play").addEventListener("click", togglePlay);
+  $("back10").addEventListener("click", () => {
+    if (current < 0) return;
+    audio.currentTime = Math.max(0, audio.currentTime - 10);
+  });
+  $("fwd10").addEventListener("click", () => {
+    if (current < 0) return;
+    if (Number.isFinite(audio.duration)) audio.currentTime = Math.min(audio.duration, audio.currentTime + 10);
+  });
+  $("volume").addEventListener("input", e => {
+    audio.volume = Number(e.target.value);
+    store.set("yulia:tape:volume", audio.volume);
+  });
+  const savedVol = store.get("yulia:tape:volume", null);
+  if (savedVol !== null && savedVol >= 0 && savedVol <= 1) {
+    audio.volume = savedVol;
+    $("volume").value = String(savedVol);
+  }
+
+  audio.addEventListener("ended", () => {
+    $("play").textContent = "▶ играть";
+    $("play").setAttribute("aria-pressed", "false");
+    if (current + 1 < tracks.length) playIndex(current + 1);
+  });
+  audio.addEventListener("error", () => {
+    if (current < 0) return;
+    setStatus(`файл songs/${tracks[current].id}.mp3 не найден`);
+    $("play").textContent = "▶ играть";
+    $("play").setAttribute("aria-pressed", "false");
+  });
+  audio.addEventListener("play", () => {
+    $("play").textContent = "⏸ пауза";
+    $("play").setAttribute("aria-pressed", "true");
+  });
+  audio.addEventListener("pause", () => {
+    $("play").textContent = "▶ играть";
+    $("play").setAttribute("aria-pressed", "false");
+  });
+  audio.addEventListener("timeupdate", () => {
+    if (current < 0) return;
+    const d = Number.isFinite(audio.duration) ? audio.duration : 0;
+    setStatus(`${tracks[current].artist} — ${tracks[current].title} · ${fmt(audio.currentTime)}${d ? " / " + fmt(d) : ""}`);
+  });
+  function fmt(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+})();
+</script>
+</body>
+</html>
